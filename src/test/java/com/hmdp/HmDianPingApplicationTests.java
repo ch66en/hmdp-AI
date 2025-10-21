@@ -9,6 +9,7 @@ import com.hmdp.service.impl.ShopServiceImpl;
 import com.hmdp.service.impl.UserServiceImpl;
 import com.hmdp.utils.CacheClient;
 import com.hmdp.utils.RedisIdWorker;
+import dev.langchain4j.model.openai.OpenAiChatModel;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.redisson.api.RBloomFilter;
@@ -156,6 +157,18 @@ class HmDianPingApplicationTests {
 //            log.debug("布隆过滤器拦截");
 //        }
 //    }
-
+    @Test
+    void langChain4j00(){
+        //构建OpenAiChatModel对象
+        OpenAiChatModel model = OpenAiChatModel.builder()
+                .baseUrl("https://dashscope.aliyuncs.com/compatible-mode/v1")
+                .apiKey(System.getenv("API-KEY"))
+                .modelName("qwen-plus")
+                .logRequests(true)
+                .logResponses(true)
+                .build();
+        String result = model.chat("你好，你是谁？");
+        System.out.println(result);
+    }
 
 }
