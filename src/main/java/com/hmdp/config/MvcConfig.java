@@ -25,7 +25,8 @@ public class MvcConfig implements WebMvcConfigurer {
                         "/blog/hot",
                         "/user/code",
                         "/user/login",
-                        "/chat"
+                        "/chat",
+                        "/aihelper"
                 ).order(1);
         registry.addInterceptor(new RefreshTokenInterceptior(stringRedisTemplate))//添加拦截器1(刷新token用)
                 .addPathPatterns("/**").order(0);//order保证顺序

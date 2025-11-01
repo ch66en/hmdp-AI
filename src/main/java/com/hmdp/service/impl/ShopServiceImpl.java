@@ -60,7 +60,7 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
         //  布隆过滤器检查
         RBloomFilter<Long> bloomFilter = redissonClient.getBloomFilter("shop:bloom");
         if (bloomFilter != null && !bloomFilter.contains(id)){
-//            log.debug("布隆过滤器拦截不存在的数据: {}", id);
+            log.debug("布隆过滤器拦截不存在的数据: {}", id);
             return Result.fail("店铺不存在");
         }
         //解决缓存穿透
@@ -71,7 +71,7 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
         //逻辑过期解决缓存击穿
         Shop shop = cacheClient.queryWithLogicalExpire(CACHE_SHOP_KEY,id,Shop.class,id2 -> getById(id2),CACHE_SHOP_TTL,TimeUnit.MINUTES);
         if(shop == null) {
-            log.info("店铺不存在");
+//            log.info("店铺不存在");
             return Result.fail("店铺不存在");
 
         }

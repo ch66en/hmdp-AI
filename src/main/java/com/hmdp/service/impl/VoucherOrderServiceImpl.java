@@ -216,35 +216,7 @@ public class VoucherOrderServiceImpl extends ServiceImpl<VoucherOrderMapper, Vou
         //获取代理对象（事务）,创建优惠卷订单是一个事务createVoucherOrder
 //        proxy = (IVoucherOrderService) AopContext.currentProxy();
         return Result.ok(orderId);
-        /*//获取用户
-        Long userId = UserHolder.getUser().getId();
-        //1.执行lua脚本
-        Long result = stringRedisTemplate.execute(
-                SECKILL_SCRIPT,
-                Collections.emptyList(),//没有key传入一个空list
-                voucherId.toString(), userId.toString()//这是两个参数
-        );
-        //2.判断结果为0
-        int r = result.intValue();
-        if (r != 0) {
-            //2.1不为0，代表没有购买资格
-            return Result.fail(r == 1 ? "库存不足" : "不能重复下单");
-        }
-        //2.2为0 有购买资格，将下单信息保存到阻塞队列中
-        long orderId = redisIdWorker.nextId("order");//获取订单id
 
-        //3.创建订单
-        VoucherOrder voucherOrder = new VoucherOrder();
-        //3.1订单id
-        voucherOrder.setId(orderId);
-        //3.2用户id
-        voucherOrder.setUserId(userId);
-        //3.3代金券id
-        voucherOrder.setVoucherId(voucherId);
-        orderTasks.add(voucherOrder);
-        //获取代理对象（事务）,创建优惠卷订单是一个事务createVoucherOrder
-        proxy = (IVoucherOrderService) AopContext.currentProxy();
-        return Result.ok(orderId);*/
     }
 //    @Override
 //    public Result seckillVoucher(Long voucherId) {

@@ -1,7 +1,9 @@
 package com.hmdp.controller;
 
 import com.hmdp.aiservice.ConsultantService;
+import com.hmdp.entity.Shop;
 import com.hmdp.repository.RedisChatMemory;
+import com.hmdp.service.impl.ShopServiceImpl;
 import dev.langchain4j.model.openai.OpenAiChatModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -39,35 +41,30 @@ public class ChatController {
 
     @Resource
     private RedisChatMemory redisChatMemory;
+
+    @Resource
+    private ShopServiceImpl shopService;
     @RequestMapping (value = "/chat",produces = "text/html;charset=utf-8")
     public Flux<String> chat(String memoryId,String message){
 //        Flux<String> result = consultantStreamingService.chat(memoryId,message);
 //        return result;
-        // 1️⃣ 从 Redis 加载历史上下文
-//        List<String> history = redisChatMemory.getHistory(memoryId);
-//
-//        // 2️⃣ 拼接完整上下文
-//        StringBuilder prompt = new StringBuilder();
-//        for (String msg : history) {
-//            prompt.append(msg).append("\n");
-//        }
-//        prompt.append("User: ").append(message).append("\nAI:");
 
-        // 3️⃣ 流式生成回复
-        Flux<String> responseFlux = consultantStreamingService.chat(memoryId, message);
 
-        // 4️⃣ 收集 AI 回复
+        // 加载历史对话
+        List<String> history = redisChatMemory.getHistory(memoryId);
+        StringBuilder prompt = new StringBuilder();
+        for (String msg : history) {
+            prompt.append(msg).append("\n");
+        }
+        prompt.append("User: ").append(message).append("\nAI:");
+
+        // 流式生成回复（RAG会自动检索相关店铺信息）
         StringBuilder aiResponse = new StringBuilder();
-
-        // 5️⃣ 返回 Flux，并在完成后将完整对话存入 Redis
-        return responseFlux
-                .doOnNext(aiResponse::append) // 每接收一段 AI 输出就拼接
+        return consultantStreamingService.chat(memoryId, prompt.toString())
+                .doOnNext(aiResponse::append)
                 .doOnComplete(() -> {
-                    // 保存完整对话：用户消息 + AI 回复
                     redisChatMemory.saveMessage(memoryId, message, aiResponse.toString());
                 })
-                .doOnError(e -> {
-                    System.err.println("AI流输出出错：" + e.getMessage());
-                });
+                .doOnError(e -> System.err.println("AI流输出出错：" + e.getMessage()));
     }
 }

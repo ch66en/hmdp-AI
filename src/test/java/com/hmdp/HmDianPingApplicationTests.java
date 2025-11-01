@@ -111,33 +111,33 @@ class HmDianPingApplicationTests {
 //        System.out.println("count : " + count);
 //    }
 //
-//    @Test
-//    void testHttp() throws Exception {
-//        List<User> users = userService.query().list();
-//        // 创建文件写入器
-//        BufferedWriter writer = new BufferedWriter(new FileWriter("F:\\java_postgrad\\resource\\apache-jmeter-5.6.3\\tokens.txt", true));
-//        try {
-//            for (User user : users) {
-//                String phone = user.getPhone();
-//                Map<String, String> map1 = new HashMap<>();
-//                map1.put("phone", phone);
-//                System.out.println(doPost("http://127.0.0.1:8080/api/user/code", map1));
-//                String code = stringRedisTemplate.opsForValue().get(LOGIN_CODE_KEY + phone);
-//                Map<String, String> map2 = new HashMap<>();
-//                map2.put("code", code);
-//                map2.put("phone", user.getPhone());
-//                String result = doPost4Json("http://127.0.0.1:8080/api/user/login", map2);
-//                JSONObject jsonObject = JSONObject.parseObject(result);
-//                String token = jsonObject.getString("data");
-//                // 写入token到文件
-//                writer.write(token);
-//                writer.newLine(); // 换行
-//            }
-//        } finally {
-//            // 关闭写入器
-//            writer.close();
-//        }
-//    }
+    @Test
+    void testHttp() throws Exception {
+        List<User> users = userService.query().list();
+        // 创建文件写入器
+        BufferedWriter writer = new BufferedWriter(new FileWriter("F:\\java_postgrad\\resource\\apache-jmeter-5.6.3\\tokens.txt", true));
+        try {
+            for (User user : users) {
+                String phone = user.getPhone();
+                Map<String, String> map1 = new HashMap<>();
+                map1.put("phone", phone);
+                System.out.println(doPost("http://127.0.0.1:8080/api/user/code", map1));
+                String code = stringRedisTemplate.opsForValue().get(LOGIN_CODE_KEY + phone);
+                Map<String, String> map2 = new HashMap<>();
+                map2.put("code", code);
+                map2.put("phone", user.getPhone());
+                String result = doPost4Json("http://127.0.0.1:8080/api/user/login", map2);
+                JSONObject jsonObject = JSONObject.parseObject(result);
+                String token = jsonObject.getString("data");
+                // 写入token到文件
+                writer.write(token);
+                writer.newLine(); // 换行
+            }
+        } finally {
+            // 关闭写入器
+            writer.close();
+        }
+    }
     //布隆过滤器预热
 //    @Test
 //    void bloomFilter() {

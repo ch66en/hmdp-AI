@@ -3,8 +3,10 @@ package com.hmdp.controller;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.StrUtil;
 import com.hmdp.dto.Result;
+import com.hmdp.utils.AliOssUtil;
 import com.hmdp.utils.SystemConstants;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -16,6 +18,8 @@ import java.util.UUID;
 @RestController
 @RequestMapping("upload")
 public class UploadController {
+    @Autowired
+    private AliOssUtil aliOssUtil;
 
     @PostMapping("blog")
     public Result uploadImage(@RequestParam("file") MultipartFile image) {
@@ -25,10 +29,11 @@ public class UploadController {
             // 生成新文件名
             String fileName = createNewFileName(originalFilename);
             // 保存文件
-            image.transferTo(new File(SystemConstants.IMAGE_UPLOAD_DIR, fileName));
+//            image.transferTo(new File(SystemConstants.IMAGE_UPLOAD_DIR, fileName));
+            String filePath = aliOssUtil.upload(image.getBytes(), fileName);
             // 返回结果
-            log.debug("文件上传成功，{}", fileName);
-            return Result.ok(fileName);
+            log.debug("文件上传成功，{}", filePath);
+            return Result.ok(filePath);
         } catch (IOException e) {
             throw new RuntimeException("文件上传失败", e);
         }
@@ -58,6 +63,6 @@ public class UploadController {
             dir.mkdirs();
         }
         // 生成文件名
-        return StrUtil.format("/blogs/{}/{}/{}.{}", d1, d2, name, suffix);
+        return StrUtil.format("blogs/{}/{}/{}.{}", d1, d2, name, suffix);
     }
 }
